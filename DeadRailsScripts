@@ -1,0 +1,349 @@
+--// SERVICES
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+--// GUI ROOT
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "DeadRailsScripts"
+
+--// MINI OPEN BUTTON (ImageButton)
+local OpenBtn = Instance.new("ImageButton", ScreenGui)
+OpenBtn.Size = UDim2.new(0,50,0,50)
+OpenBtn.Position = UDim2.new(0,20,0.4,0)
+OpenBtn.Image = "rbxassetid://81826279224825"
+OpenBtn.BackgroundColor3 = Color3.fromRGB(30,30,30)
+OpenBtn.Active = true
+OpenBtn.Draggable = true
+local openCorner = Instance.new("UICorner", OpenBtn)
+openCorner.CornerRadius = UDim.new(0,8)
+
+--// MAIN FRAME
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0,520,0,400)
+Main.Position = UDim2.new(0.3,0,-0.5,0)
+Main.BackgroundColor3 = Color3.fromRGB(15,15,15)
+Main.Visible = false
+Main.Active = true
+Main.Draggable = true
+local stroke = Instance.new("UIStroke", Main)
+stroke.Color = Color3.new(1,1,1)
+stroke.Thickness = 1.5
+local mainCorner = Instance.new("UICorner", Main)
+mainCorner.CornerRadius = UDim.new(0,10)
+
+--// TITLE
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1,0,0,40)
+Title.Text = "Dead Rails | Scripts"
+Title.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+local titleCorner = Instance.new("UICorner", Title)
+titleCorner.CornerRadius = UDim.new(0,8)
+
+--// CLOSE
+local Close = Instance.new("TextButton", Title)
+Close.Size = UDim2.new(0,40,0,40)
+Close.Position = UDim2.new(1,-40,0,0)
+Close.Text = "X"
+Close.BackgroundTransparency = 1
+Close.TextColor3 = Color3.new(1,0,0)
+
+--// LEFT TAB BAR
+local Tabs = Instance.new("Frame", Main)
+Tabs.Position = UDim2.new(0,0,0,40)
+Tabs.Size = UDim2.new(0,140,1,-40)
+Tabs.BackgroundColor3 = Color3.fromRGB(255,255,255)
+local tabsCorner = Instance.new("UICorner", Tabs)
+tabsCorner.CornerRadius = UDim.new(0,6)
+
+--// CONTENT
+local Content = Instance.new("Frame", Main)
+Content.Position = UDim2.new(0,140,0,40)
+Content.Size = UDim2.new(1,-140,1,-40)
+Content.BackgroundTransparency = 1
+Content.ClipsDescendants = true
+
+--// TAB SYSTEM
+local currentTab, currentIndex = nil, 1
+local function createTab(name,index)
+	local btn = Instance.new("TextButton", Tabs)
+	btn.Size = UDim2.new(1,0,0,45)
+	btn.Position = UDim2.new(0,0,0,(index-1)*45)
+	btn.Text = name
+	btn.BackgroundColor3 = Color3.fromRGB(200,200,200)
+	btn.TextColor3 = Color3.new(0,0,0)
+	local btnCorner = Instance.new("UICorner", btn)
+	btnCorner.CornerRadius = UDim.new(0,6)
+
+	local frame = Instance.new("Frame", Content)
+	frame.Size = UDim2.new(1,0,1,0)
+	frame.Visible = false
+	frame.BackgroundTransparency = 1
+
+	btn.MouseButton1Click:Connect(function()
+		if currentTab then
+			local dir = (index > currentIndex) and 1 or -1
+			TweenService:Create(currentTab,TweenInfo.new(0.25),{Position = UDim2.new(-dir,0,0,0)}):Play()
+			task.wait(0.25)
+			currentTab.Visible = false
+		end
+		frame.Visible = true
+		frame.Position = UDim2.new((index>currentIndex) and 1 or -1,0,0,0)
+		TweenService:Create(frame,TweenInfo.new(0.25),{Position = UDim2.new(0,0,0,0)}):Play()
+		currentTab = frame
+		currentIndex = index
+	end)
+
+	return frame
+end
+
+--// TABS
+local Combat = createTab("Combat",1)
+local ESP = createTab("ESP",2)
+local Visual = createTab("Visual",3)
+local BigArea = createTab("Big Area",4)
+local UpdateLog = createTab("Update Log",5)
+Combat.Visible = true
+currentTab = Combat
+
+--// TOGGLE BUTTON CREATOR
+local function makeToggleButton(parent,text,varRef,y,callback)
+	local frame = Instance.new("Frame", parent)
+	frame.Size = UDim2.new(0.8,0,0,40)
+	frame.Position = UDim2.new(0.1,0,0,y)
+	frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	local frameCorner = Instance.new("UICorner", frame)
+	frameCorner.CornerRadius = UDim.new(0,8)
+
+	local label = Instance.new("TextLabel", frame)
+	label.Size = UDim2.new(0.7,0,1,0)
+	label.Position = UDim2.new(0,0,0,0)
+	label.Text = text
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.new(1,1,1)
+	label.TextScaled = true
+	label.TextXAlignment = Enum.TextXAlignment.Left
+
+	local btn = Instance.new("TextButton", frame)
+	btn.Size = UDim2.new(0.25,0,0.7,0)
+	btn.Position = UDim2.new(0.75,0,0.15,0)
+	btn.BackgroundColor3 = Color3.fromRGB(150,0,0)
+	btn.Text = ""
+	btn.AutoButtonColor = false
+	local btnCorner = Instance.new("UICorner", btn)
+	btnCorner.CornerRadius = UDim.new(0,6)
+
+	btn.MouseButton1Click:Connect(function()
+		varRef.Value = not varRef.Value
+		btn.BackgroundColor3 = varRef.Value and Color3.fromRGB(0,200,0) or Color3.fromRGB(150,0,0)
+		if callback then callback(varRef.Value) end
+	end)
+end
+
+--// AUTO SWING
+local swingShovel = Instance.new("BoolValue"); swingShovel.Value=false
+local swingVampire = Instance.new("BoolValue"); swingVampire.Value=false
+local swingExcalibur = Instance.new("BoolValue"); swingExcalibur.Value=false
+local swingTomahawk = Instance.new("BoolValue"); swingTomahawk.Value=false
+
+local function swingWeapon(weaponName,arg,vectorArg)
+	local weapon = player.Character:FindFirstChild(weaponName) or player.Backpack:FindFirstChild(weaponName)
+	if weapon then
+		pcall(function()
+			ReplicatedStorage.Shared.Network.RemoteEvent.SwingMelee:FireServer(weapon,arg,vectorArg)
+		end)
+	end
+end
+
+task.spawn(function()
+	while task.wait(0.05) do
+		if swingShovel.Value then
+			swingWeapon("Shovel",1765613736.187811,Vector3.new(0.60387,0.71239,-0.35754))
+		end
+		if swingVampire.Value then
+			swingWeapon("Vampire Knife",1765613738.255724,Vector3.new(0.61021,0.71001,-0.35144))
+		end
+		if swingExcalibur.Value then
+			swingWeapon("Excalibur",1765644425.176562,Vector3.new(0.3461,-0.4955,0.7966))
+		end
+		if swingTomahawk.Value then
+			swingWeapon("Tomahawk",1765639754.203,Vector3.new(0.9303,-0.1867,0.3154))
+		end
+	end
+end)
+
+makeToggleButton(Combat,"Auto Swing (Shovel)",swingShovel,20)
+makeToggleButton(Combat,"Auto Swing (Vampire Knife)",swingVampire,70)
+makeToggleButton(Combat,"Auto Swing (Excalibur)",swingExcalibur,120)
+makeToggleButton(Combat,"Auto Swing (Tomahawk)",swingTomahawk,170)
+
+--// ESP HIGHLIGHT + NAME + DISTANCE
+local espEnemies = Instance.new("BoolValue"); espEnemies.Value=false
+local espEntities = Instance.new("BoolValue"); espEntities.Value=false
+local espItems = Instance.new("BoolValue"); espItems.Value=false
+local espBigAreaVC = Instance.new("BoolValue"); espBigAreaVC.Value=false
+local espBigAreaSW = Instance.new("BoolValue"); espBigAreaSW.Value=false
+local espBigAreaTL = Instance.new("BoolValue"); espBigAreaTL.Value=false
+local espStore = {}
+
+local function toggleESP(folder,color,state)
+	if state then
+		if not espStore[folder] then espStore[folder]={} end
+		for _,m in pairs(folder:GetChildren()) do
+			if m:IsA("Model") and m.PrimaryPart then
+				local h = Instance.new("Highlight")
+				h.Adornee = m
+				h.FillTransparency = 1
+				h.OutlineColor = color
+				h.OutlineTransparency = 0
+				h.Parent = m
+				
+				local bb = Instance.new("BillboardGui")
+				bb.Adornee = m.PrimaryPart
+				bb.Size = UDim2.new(0,120,0,25)
+				bb.AlwaysOnTop = true
+				bb.Parent = m.PrimaryPart
+				
+				local t = Instance.new("TextLabel",bb)
+				t.Size = UDim2.new(1,0,1,0)
+				t.BackgroundTransparency = 1
+				t.TextColor3 = color
+				t.TextScaled = true
+				t.TextStrokeTransparency = 0
+				t.Text = m.Name
+				
+				local conn
+				conn = RunService.RenderStepped:Connect(function()
+					if not state or not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then
+						t.Text = ""
+						conn:Disconnect()
+						return
+					end
+					local dist = (player.Character.HumanoidRootPart.Position - m.PrimaryPart.Position).Magnitude
+					t.Text = m.Name.." ["..math.floor(dist).."m]"
+				end)
+				
+				table.insert(espStore[folder], {highlight=h,billboard=bb,conn=conn})
+			end
+		end
+	else
+		if espStore[folder] then
+			for _,v in pairs(espStore[folder]) do
+				if v.highlight then v.highlight:Destroy() end
+				if v.billboard then v.billboard:Destroy() end
+				if v.conn then v.conn:Disconnect() end
+			end
+			espStore[folder] = nil
+		end
+	end
+end
+
+makeToggleButton(ESP,"ESP Enemies",espEnemies,20,function(state)
+	toggleESP(workspace.RuntimeEnemies,Color3.fromRGB(255,0,0),state)
+end)
+makeToggleButton(ESP,"ESP Entities",espEntities,70,function(state)
+	toggleESP(workspace.RuntimeEntities,Color3.fromRGB(255,165,0),state)
+end)
+makeToggleButton(ESP,"ESP Items",espItems,120,function(state)
+	toggleESP(workspace.RuntimeItems,Color3.fromRGB(255,255,0),state)
+end)
+
+--// BIG AREA ESP
+makeToggleButton(BigArea,"VampireCastle",espBigAreaVC,20,function(state)
+	toggleESP(workspace:WaitForChild("VampireCastle"),Color3.fromRGB(255,0,0),state)
+end)
+makeToggleButton(BigArea,"StillwaterPrison",espBigAreaSW,70,function(state)
+	toggleESP(workspace:WaitForChild("StillwaterPrison"),Color3.fromRGB(0,255,0),state)
+end)
+makeToggleButton(BigArea,"TeslaLab",espBigAreaTL,120,function(state)
+	toggleESP(workspace:WaitForChild("TeslaLab"),Color3.fromRGB(0,0,255),state)
+end)
+
+--// VISUAL
+local fullBrightOn = Instance.new("BoolValue"); fullBrightOn.Value=false
+local proxPromptOn = Instance.new("BoolValue"); proxPromptOn.Value=false
+
+makeToggleButton(Visual,"FullBright",fullBrightOn,20,function(state)
+	if state then
+		game.Lighting.Brightness = 5
+		game.Lighting.ClockTime = 14
+	else
+		game.Lighting.Brightness = 1
+	end
+end)
+
+makeToggleButton(Visual,"Instant ProximityPrompt",proxPromptOn,70,function(state)
+	for _,v in pairs(workspace:GetDescendants()) do
+		if v:IsA("ProximityPrompt") then
+			v.HoldDuration = state and 0 or 1
+		end
+	end
+end)
+
+--// UPDATE LOG
+local logFrame = Instance.new("ScrollingFrame", UpdateLog)
+logFrame.Size = UDim2.new(1,-10,1,-10)
+logFrame.Position = UDim2.new(0,5,0,5)
+logFrame.CanvasSize = UDim2.new(0,0,1,0)
+logFrame.ScrollBarThickness = 10
+logFrame.BackgroundTransparency = 1
+
+local logText = {
+	"--- What new? ---",
+	"- Added Auto Swing Excalibur",
+	"- Added Auto Swing Tomahawk",
+	"- Added Esp Big Area",
+	"    - Added StillwaterPrison",
+	"    - Added TeslaLab",
+	"    - Added VampireCastle"
+}
+
+for i,text in ipairs(logText) do
+	local label = Instance.new("TextLabel", logFrame)
+	label.Size = UDim2.new(1,0,0,25)
+	label.Position = UDim2.new(0,0,0,(i-1)*25)
+	label.Text = text
+	label.TextColor3 = Color3.new(1,1,1)
+	label.BackgroundTransparency = 1
+	label.TextScaled = true
+end
+
+--// MINI OPEN BUTTON ANIMATION
+local open = false
+
+OpenBtn.MouseEnter:Connect(function()
+	TweenService:Create(OpenBtn,TweenInfo.new(0.2),{Size=UDim2.new(0,60,0,60)}):Play()
+end)
+
+OpenBtn.MouseLeave:Connect(function()
+	if not open then
+		TweenService:Create(OpenBtn,TweenInfo.new(0.2),{Size=UDim2.new(0,50,0,50)}):Play()
+	end
+end)
+
+OpenBtn.MouseButton1Click:Connect(function()
+	open = not open
+	if open then
+		Main.Visible = true
+		Main.Position = UDim2.new(0.3,0,-0.5,0)
+		TweenService:Create(Main,TweenInfo.new(0.3,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(0.3,0,0.25,0)}):Play()
+	else
+		TweenService:Create(Main,TweenInfo.new(0.3,Enum.EasingStyle.Back,Enum.EasingDirection.In),{Position=UDim2.new(0.3,0,-0.5,0)}):Play()
+		task.delay(0.3,function()
+			Main.Visible = false
+		end)
+	end
+	TweenService:Create(OpenBtn,TweenInfo.new(0.2),{Size=UDim2.new(0,50,0,50)}):Play()
+end)
+
+Close.MouseButton1Click:Connect(function()
+	open = false
+	TweenService:Create(Main,TweenInfo.new(0.3,Enum.EasingStyle.Back,Enum.EasingDirection.In),{Position=UDim2.new(0.3,0,-0.5,0)}):Play()
+	task.delay(0.3,function()
+		Main.Visible = false
+	end)
+end)
